@@ -1,73 +1,73 @@
-import axios from "axios";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/students`;
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+export const getStudents = async () => {
+  const response = await fetch(API_URL);
 
-const getErrorMessage = (error) => {
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    "Something went wrong. Please try again."
-  );
-};
-
-export const getStudents = async (params = {}) => {
-  try {
-    const cleanParams = Object.fromEntries(
-      Object.entries(params).filter(([, value]) => value !== "" && value != null)
-    );
-    const { data } = await api.get("/students", { params: cleanParams });
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
+  if (!response.ok) {
+    throw new Error("Failed to fetch students");
   }
-};
 
-export const getStudentStats = async () => {
-  try {
-    const { data } = await api.get("/students/stats");
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
-  }
+  const result = await response.json();
+
+  return result.data;
 };
 
 export const getStudentById = async (id) => {
-  try {
-    const { data } = await api.get(`/students/${id}`);
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
+  const response = await fetch(`${API_URL}/${id}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch student");
   }
+
+  return response.json();
 };
 
-export const createStudent = async (payload) => {
-  try {
-    const { data } = await api.post("/students", payload);
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
+export const createStudent = async (student) => {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(student),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to create student");
   }
+
+  return result.data;
 };
 
-export const updateStudent = async (id, payload) => {
-  try {
-    const { data } = await api.put(`/students/${id}`, payload);
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
+export const updateStudent = async (id, student) => {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(student),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to update student");
   }
+
+  return result;
 };
 
 export const deleteStudent = async (id) => {
-  try {
-    const { data } = await api.delete(`/students/${id}`);
-    return data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error });
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to delete student");
   }
+
+  return result;
 };

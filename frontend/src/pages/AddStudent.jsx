@@ -1,59 +1,37 @@
-import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import StudentForm from "../components/StudentForm.jsx";
-import { createStudent } from "../services/student.service.js";
+import { useNavigate, Link } from "react-router";
+import StudentForm from "../components/StudentForm";
+import { createStudent } from "../services/student.service";
 
-const AddStudent = () => {
+function AddStudent() {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
 
-  const handleSubmit = async (payload) => {
-    setIsSubmitting(true);
-    setError("");
-    try {
-      await createStudent(payload);
-      navigate("/students", {
-        state: { notice: `${payload.name} (#${payload.rollNo}) was added.` },
-      });
-    } catch (err) {
-      setError(err.message);
-      setIsSubmitting(false);
-    }
+  const handleSubmit = async (studentData) => {
+    await createStudent(studentData);
+
+    navigate("/students");
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <Link
-        to="/students"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Back to Students</span>
-      </Link>
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <Link to="/students" className="text-sm text-blue-600">
+          ← Back to Students
+        </Link>
+
+        <h1 className="mt-4 text-2xl font-bold text-slate-800">
+          Add New Student
+        </h1>
+
+        <p className="mt-1 text-sm text-slate-500">
+          Enter student information below.
+        </p>
+      </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-6 border-b border-slate-200 pb-4">
-          <h2 className="text-base font-semibold text-slate-900">
-            New Student Record
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Enter student information to insert a document into{" "}
-            <code className="font-mono">collegeDB.students</code>.
-          </p>
-        </div>
-
-        <StudentForm
-          onSubmit={handleSubmit}
-          onCancel={() => navigate("/students")}
-          submitLabel="Add Student"
-          isSubmitting={isSubmitting}
-          error={error}
-        />
+        <StudentForm onSubmit={handleSubmit} />
       </div>
     </div>
   );
-};
+}
 
 export default AddStudent;
